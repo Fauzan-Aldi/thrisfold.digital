@@ -17,6 +17,8 @@ import {
   locationLabelTexture,
   mobileTexture,
   planetTexture,
+  santriTexture,
+  schoolTexture,
   shopTexture,
   stepTexture,
 } from './textures';
@@ -526,50 +528,57 @@ export function createStage(
     stage.add(tt);
     const body = mat(0x2c2935, { metalness: 0.7, roughness: 0.35 });
     const dark = mat(0x1a1822);
-    const devs = [0, 1, 2].map((i) => {
-      const a = (i * TAU) / 3;
+    const N = copy.products.length;
+    // Jenis perangkat & layar untuk tiap produk, diulang bila produk lebih banyak.
+    const specs: { kind: 'desktop' | 'tablet' | 'phone'; tex: THREE.Texture }[] = [
+      { kind: 'desktop', tex: erpTexture(lang) },
+      { kind: 'tablet', tex: shopTexture(lang) },
+      { kind: 'phone', tex: mobileTexture(lang) },
+      { kind: 'tablet', tex: santriTexture(lang) },
+      { kind: 'phone', tex: schoolTexture(lang) },
+    ];
+    const buildDevice = (D: THREE.Group, spec: { kind: 'desktop' | 'tablet' | 'phone'; tex: THREE.Texture }) => {
+      if (spec.kind === 'desktop') {
+        M(Bx(3.6, 0.14, 2.3), body, 0, 0.07, 0, D);
+        M(Bx(3, 0.02, 1.5), dark, 0, 0.15, 0.15, D);
+        const sc = new THREE.Group();
+        sc.position.set(0, 0.14, -1.12);
+        sc.rotation.x = -0.22;
+        D.add(sc);
+        M(Bx(3.6, 2.3, 0.1), body, 0, 1.15, 0, sc);
+        M(new THREE.PlaneGeometry(3.4, 2.1), basic(spec.tex), 0, 1.15, 0.056, sc);
+      } else if (spec.kind === 'tablet') {
+        const b = new THREE.Group();
+        b.position.set(0, 1.95, 0);
+        b.rotation.x = -0.18;
+        D.add(b);
+        M(Bx(2.9, 3.7, 0.14), body, 0, 0, 0, b);
+        M(new THREE.PlaneGeometry(2.7, 3.5), basic(spec.tex), 0, 0, 0.076, b);
+        const leg = M(Bx(0.14, 2.4, 0.12), dark, 0, 1.1, -0.62, D);
+        leg.rotation.x = 0.4;
+        M(Bx(1.3, 0.08, 1.5), dark, 0, 0.04, -0.1, D);
+      } else {
+        D.scale.setScalar(1.15);
+        const b = new THREE.Group();
+        b.position.set(0, 1.5, 0);
+        b.rotation.x = -0.15;
+        D.add(b);
+        M(Bx(1.45, 2.9, 0.14), body, 0, 0, 0, b);
+        M(new THREE.PlaneGeometry(1.33, 2.78), basic(spec.tex), 0, 0, 0.076, b);
+        const leg = M(Bx(0.12, 1.8, 0.1), dark, 0, 0.85, -0.5, D);
+        leg.rotation.x = 0.4;
+        M(Bx(1.0, 0.08, 1.1), dark, 0, 0.04, -0.1, D);
+      }
+    };
+    const devs = Array.from({ length: N }, (_, i) => {
+      const a = (i * TAU) / N;
       const D = new THREE.Group();
-      D.position.set(Math.sin(a) * 3.4, 0, Math.cos(a) * 3.4);
+      D.position.set(Math.sin(a) * 3.7, 0, Math.cos(a) * 3.7);
       D.rotation.y = a;
       tt.add(D);
+      buildDevice(D, specs[i % specs.length]);
       return D;
     });
-    {
-      const L = devs[0];
-      M(Bx(3.6, 0.14, 2.3), body, 0, 0.07, 0, L);
-      M(Bx(3, 0.02, 1.5), dark, 0, 0.15, 0.15, L);
-      const sc = new THREE.Group();
-      sc.position.set(0, 0.14, -1.12);
-      sc.rotation.x = -0.22;
-      L.add(sc);
-      M(Bx(3.6, 2.3, 0.1), body, 0, 1.15, 0, sc);
-      M(new THREE.PlaneGeometry(3.4, 2.1), basic(erpTexture(lang)), 0, 1.15, 0.056, sc);
-    }
-    {
-      const T = devs[1];
-      const b = new THREE.Group();
-      b.position.set(0, 1.95, 0);
-      b.rotation.x = -0.18;
-      T.add(b);
-      M(Bx(2.9, 3.7, 0.14), body, 0, 0, 0, b);
-      M(new THREE.PlaneGeometry(2.7, 3.5), basic(shopTexture(lang)), 0, 0, 0.076, b);
-      const leg = M(Bx(0.14, 2.4, 0.12), dark, 0, 1.1, -0.62, T);
-      leg.rotation.x = 0.4;
-      M(Bx(1.3, 0.08, 1.5), dark, 0, 0.04, -0.1, T);
-    }
-    {
-      const Ph = devs[2];
-      Ph.scale.setScalar(1.15);
-      const b = new THREE.Group();
-      b.position.set(0, 1.5, 0);
-      b.rotation.x = -0.15;
-      Ph.add(b);
-      M(Bx(1.45, 2.9, 0.14), body, 0, 0, 0, b);
-      M(new THREE.PlaneGeometry(1.33, 2.78), basic(mobileTexture(lang)), 0, 0, 0.076, b);
-      const leg = M(Bx(0.12, 1.8, 0.1), dark, 0, 0.85, -0.5, Ph);
-      leg.rotation.x = 0.4;
-      M(Bx(1.0, 0.08, 1.1), dark, 0, 0.04, -0.1, Ph);
-    }
     devs.forEach((D, i) =>
       inter(P, D, { dir: new THREE.Vector3(0, 1, 0), amt: 0.45, label: copy.products[i].t, id: i, sc: 0.04 }),
     );
@@ -613,7 +622,7 @@ export function createStage(
       return m;
     });
     dust(g, 420, [60, 26, 40], 0xffb27a, 0.06);
-    carousel(P, 3, (r) => {
+    carousel(P, N, (r) => {
       tt.rotation.y = r;
     }, (k) => cb.onProduct?.(k));
     P.update = (t, dt) => {

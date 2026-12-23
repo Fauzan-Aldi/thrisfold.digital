@@ -310,6 +310,16 @@ interface MockupLabels {
   mobTotal: string;
   mobActivity: string;
   mobRows: string[];
+  santriBrand: string;
+  santriSubtitle: string;
+  santriStats: string[];
+  santriRows: string[];
+  schoolBrand: string;
+  schoolGreeting: string;
+  schoolHello: string;
+  schoolStats: string[];
+  schoolSchedule: string[];
+  schoolMenu: string[];
 }
 
 /** Teks pada ilustrasi layar perangkat, mengikuti bahasa aktif. */
@@ -329,6 +339,16 @@ export const MOCKUP_LABELS: Record<Lang, MockupLabels> = {
     mobTotal: 'Total pesanan bulan ini',
     mobActivity: 'Aktivitas',
     mobRows: ['Pesanan #1042', 'Pembayaran masuk', 'Stok hampir habis', 'Pelanggan baru'],
+    santriBrand: 'SANTRIQ',
+    santriSubtitle: 'Progres hafalan',
+    santriStats: ['Total santri', 'Setoran hari ini', 'Tagihan jatuh tempo'],
+    santriRows: ['Ahmad Fauzi', 'Siti Aminah', 'Muhammad Rizki', 'Nur Hidayah'],
+    schoolBrand: 'SEKOLAHKU',
+    schoolGreeting: 'Selamat pagi',
+    schoolHello: 'Halo, Budi',
+    schoolStats: ['Kehadiran', 'Tugas', 'Nilai'],
+    schoolSchedule: ['Matematika · 07:30', 'B. Inggris · 09:00', 'IPA · 10:30', 'Olahraga · 13:00'],
+    schoolMenu: ['Pengumuman', 'Jadwal', 'Nilai', 'SPP'],
   },
   en: {
     erpBrand: 'BREN ERP',
@@ -345,6 +365,16 @@ export const MOCKUP_LABELS: Record<Lang, MockupLabels> = {
     mobTotal: 'Orders this month',
     mobActivity: 'Activity',
     mobRows: ['Order #1042', 'Payment received', 'Stock almost out', 'New customer'],
+    santriBrand: 'SANTRIQ',
+    santriSubtitle: 'Memorization progress',
+    santriStats: ['Total students', 'Today’s memorization', 'Overdue bills'],
+    santriRows: ['Ahmad Fauzi', 'Siti Aminah', 'Muhammad Rizki', 'Nur Hidayah'],
+    schoolBrand: 'MYSCHOOL',
+    schoolGreeting: 'Good morning',
+    schoolHello: 'Hi, Budi',
+    schoolStats: ['Attendance', 'Assignments', 'Grades'],
+    schoolSchedule: ['Math · 7:30', 'English · 9:00', 'Science · 10:30', 'Sports · 1:00'],
+    schoolMenu: ['News', 'Schedule', 'Grades', 'Tuition'],
   },
 };
 
@@ -560,5 +590,131 @@ export const mobileTexture = (lang: Lang) =>
       x.font = '500 15px Inter,sans-serif';
       x.fillText(status[i], w - 42, Y + 34);
       x.textAlign = 'left';
+    });
+  });
+
+/** Layar dashboard SantriQ pada perangkat tablet. */
+export const santriTexture = (lang: Lang) =>
+  tex(640, 830, (x, w, h) => {
+    const L = MOCKUP_LABELS[lang];
+    x.fillStyle = '#eef6f2';
+    x.fillRect(0, 0, w, h);
+    const hg = x.createLinearGradient(0, 0, w, 0);
+    hg.addColorStop(0, '#0e7c61');
+    hg.addColorStop(1, '#19c79a');
+    x.fillStyle = hg;
+    x.fillRect(0, 0, w, 156);
+    x.textAlign = 'left';
+    x.fillStyle = '#ffffff';
+    x.font = '800 42px Sora,system-ui,sans-serif';
+    x.fillText(L.santriBrand, 34, 70);
+    x.fillStyle = 'rgba(255,255,255,.82)';
+    x.font = '500 23px Inter,system-ui,sans-serif';
+    x.fillText(L.santriSubtitle, 34, 116);
+    const stats: [string, string][] = [
+      ['1.248', '#0e7c61'],
+      ['86', '#19c79a'],
+      ['12', '#ff7a3d'],
+    ];
+    stats.forEach(([v, c], i) => {
+      const X = 34 + i * 196;
+      x.fillStyle = '#ffffff';
+      rrect(x, X, 190, 176, 122, 18);
+      x.fill();
+      x.fillStyle = c;
+      x.font = '800 40px Sora,system-ui,sans-serif';
+      x.fillText(v, X + 20, 262);
+      x.fillStyle = '#6b7a73';
+      x.font = '500 19px Inter,system-ui,sans-serif';
+      wrapText(x, L.santriStats[i], X + 20, 296, 140, 24, 2);
+    });
+    x.fillStyle = '#123c30';
+    x.font = '700 26px Sora,system-ui,sans-serif';
+    x.fillText(L.santriSubtitle, 34, 388);
+    L.santriRows.forEach((row, i) => {
+      const Y = 420 + i * 96;
+      x.fillStyle = '#ffffff';
+      rrect(x, 34, Y, w - 68, 80, 16);
+      x.fill();
+      x.fillStyle = '#19c79a';
+      x.beginPath();
+      x.arc(74, Y + 40, 22, 0, TAU);
+      x.fill();
+      x.fillStyle = '#123c30';
+      x.font = '600 24px Inter,system-ui,sans-serif';
+      x.fillText(row, 116, Y + 34);
+      const p = 0.9 - i * 0.18;
+      x.fillStyle = '#d7e8e0';
+      rrect(x, 116, Y + 48, 320, 14, 7);
+      x.fill();
+      x.fillStyle = '#0e7c61';
+      rrect(x, 116, Y + 48, 320 * p, 14, 7);
+      x.fill();
+      x.fillStyle = '#6b7a73';
+      x.font = '600 18px Inter,system-ui,sans-serif';
+      x.textAlign = 'right';
+      x.fillText(Math.round(p * 100) + '%', w - 52, Y + 42);
+      x.textAlign = 'left';
+    });
+  });
+
+/** Layar aplikasi sekolah pada perangkat ponsel. */
+export const schoolTexture = (lang: Lang) =>
+  tex(390, 800, (x, w, h) => {
+    const L = MOCKUP_LABELS[lang];
+    x.fillStyle = '#141726';
+    x.fillRect(0, 0, w, h);
+    x.textAlign = 'left';
+    x.fillStyle = '#8b8494';
+    x.font = '500 18px Inter,system-ui,sans-serif';
+    x.fillText(L.schoolGreeting, 28, 92);
+    x.fillStyle = '#f3ece4';
+    x.font = '700 30px Sora,system-ui,sans-serif';
+    x.fillText(L.schoolHello, 28, 130);
+    const stats: [string, string][] = [
+      ['98%', '#b6f061'],
+      ['12', '#ffc15e'],
+      ['A', '#8b7cff'],
+    ];
+    stats.forEach(([v, c], i) => {
+      const X = 24 + i * 116;
+      x.fillStyle = '#1c1e29';
+      rrect(x, X, 164, 104, 106, 20);
+      x.fill();
+      x.fillStyle = c;
+      x.font = '800 34px Sora,system-ui,sans-serif';
+      x.fillText(v, X + 20, 224);
+      x.fillStyle = '#8b8494';
+      x.font = '500 16px Inter,system-ui,sans-serif';
+      x.fillText(L.schoolStats[i], X + 20, 252);
+    });
+    x.fillStyle = '#f3ece4';
+    x.font = '700 22px Sora,system-ui,sans-serif';
+    x.fillText(L.schoolMenu[1], 28, 322);
+    L.schoolSchedule.forEach((row, i) => {
+      const Y = 344 + i * 62;
+      x.fillStyle = '#1c1e29';
+      rrect(x, 24, Y, w - 48, 52, 16);
+      x.fill();
+      x.fillStyle = hex(ACCENTS[(i + 1) % ACCENTS.length]);
+      x.beginPath();
+      x.arc(52, Y + 26, 9, 0, TAU);
+      x.fill();
+      x.fillStyle = '#e9e4dc';
+      x.font = '500 18px Inter,system-ui,sans-serif';
+      x.fillText(row, 76, Y + 32);
+    });
+    const cols = ['#3fe0d0', '#ffc15e', '#8b7cff', '#ff5d8f'];
+    L.schoolMenu.forEach((m, i) => {
+      const X = 24 + i * 88;
+      x.fillStyle = '#1c1e29';
+      rrect(x, X, 604, 74, 74, 20);
+      x.fill();
+      x.fillStyle = cols[i];
+      rrect(x, X + 22, 626, 30, 30, 8);
+      x.fill();
+      x.fillStyle = '#8b8494';
+      x.font = '500 15px Inter,system-ui,sans-serif';
+      x.fillText(m, X, 706);
     });
   });

@@ -370,6 +370,26 @@ export const stageContent: Record<Lang, StageCopy> = {
           'Terhubung dengan sistem pusat',
         ],
       },
+      {
+        c: 0x3fe0d0,
+        t: 'SantriQ',
+        d: 'Aplikasi manajemen pesantren: data santri, setoran hafalan, absensi, dan keuangan dalam satu sistem terpadu.',
+        b: [
+          'Data santri dan asrama terpusat',
+          'Setoran hafalan dan absensi tercatat rapi',
+          'Tagihan dan pembayaran pesantren otomatis',
+        ],
+      },
+      {
+        c: 0xb6f061,
+        t: 'Aplikasi Sekolah',
+        d: 'Sistem sekolah terpadu: PPDB, jadwal, nilai, SPP, dan komunikasi guru-orang tua dalam satu aplikasi.',
+        b: [
+          'Pendaftaran siswa baru (PPDB) online',
+          'Jadwal, nilai, dan rapor digital',
+          'Pembayaran SPP dan informasi ke orang tua',
+        ],
+      },
     ],
     steps: [
       {
@@ -641,6 +661,26 @@ export const stageContent: Record<Lang, StageCopy> = {
           'Simple and fast interface',
           'Automatic notifications for users',
           'Connected to the central system',
+        ],
+      },
+      {
+        c: 0x3fe0d0,
+        t: 'SantriQ',
+        d: 'A boarding-school (pesantren) management app: student records, memorization progress, attendance, and finance in one system.',
+        b: [
+          'Centralized student and dormitory data',
+          'Memorization and attendance tracked neatly',
+          'Automated tuition billing and payments',
+        ],
+      },
+      {
+        c: 0xb6f061,
+        t: 'School App',
+        d: 'A unified school system: admissions, schedules, grades, tuition, and teacher–parent communication in one app.',
+        b: [
+          'Online new-student admissions',
+          'Digital schedules, grades, and report cards',
+          'Tuition payments and updates for parents',
         ],
       },
     ],
