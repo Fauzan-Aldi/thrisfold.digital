@@ -1,129 +1,178 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Navbar } from './components/Navbar';
-import { HeroSection } from './components/HeroSection';
-import { ServicesSection } from './components/ServicesSection';
-import { ProcessAndWorksSection } from './components/ProcessAndWorksSection';
-import { PricingSection } from './components/PricingSection';
-import { FooterSection } from './components/FooterSection';
-import { PortfolioModal } from './components/PortfolioModal';
-import { WhatsAppModal } from './components/WhatsAppModal';
-import { Language, PortfolioProject } from './types';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import { WA_NUMBER, stageContent, type Lang } from './data/stageContent';
+import { type Stage, type StageCallbacks } from './three/stage';
+import { StageCanvas } from './components/StageCanvas';
+import { StageChrome } from './components/StageChrome';
+import { StagePanels } from './components/StagePanels';
 
 export default function App() {
-  const [language, setLanguage] = useState<Language>('id');
-  const [darkMode, setDarkMode] = useState<boolean>(false);
-  const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
-  const [isWhatsAppOpen, setIsWhatsAppOpen] = useState<boolean>(false);
-  const [whatsAppNote, setWhatsAppNote] = useState<string>('');
+  const [lang, setLang] = useState<Lang>('id');
+  const [page, setPage] = useState(0);
+  const [service, setService] = useState(0);
+  const [feature, setFeature] = useState(0);
+  const [product, setProduct] = useState(0);
+  const [step, setStep] = useState(0);
+  const [hoverLabel, setHoverLabel] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  const [toast, setToast] = useState('');
+  const [form, setForm] = useState({ name: '', need: '0', message: '' });
 
-  // Synchronize dark class on document element
+  const stageRef = useRef<Stage | null>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
+
+  const copy = stageContent[lang];
+  const ui = copy.ui;
+
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-      document.documentElement.classList.remove('light');
-    } else {
-      document.documentElement.classList.add('light');
-      document.documentElement.classList.remove('dark');
-    }
-  }, [darkMode]);
+    document.documentElement.lang = lang;
+  }, [lang]);
 
-  const handleOpenWhatsApp = useCallback((note?: string) => {
-    const msg = note || 'Halo bren digital, saya ingin konsultasi mengenai sistem digital untuk bisnis saya.';
-    const phone = '6283844575235';
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
-    window.open(url, '_blank');
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(''), 3600);
   }, []);
 
-  const handleOpenEstimator = useCallback(() => {
-    const pricingEl = document.getElementById('harga');
-    if (pricingEl) {
-      pricingEl.scrollIntoView({ behavior: 'smooth' });
-    }
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
+  const stageCallbacks = useMemo<StageCallbacks>(
+    () => ({
+      onPage: setPage,
+      onService: setService,
+      onFeature: setFeature,
+      onProduct: setProduct,
+      onStep: setStep,
+      onHover: setHoverLabel,
+      onReady: () => setReady(true),
+    }),
+    [],
+  );
+
+  const handleStage = useCallback((stage: Stage | null) => {
+    stageRef.current = stage;
   }, []);
 
-  const handleSelectProject = useCallback((project: PortfolioProject) => {
-    setSelectedProject(project);
+  const handleFallback = useCallback(() => {
+    setFallback(true);
+    setReady(true);
   }, []);
 
-  const handleCloseProject = useCallback(() => {
-    setSelectedProject(null);
+  const goPage = useCallback((index: number) => {
+    stageRef.current?.go(index);
   }, []);
 
-  const handleCloseWhatsApp = useCallback(() => {
-    setIsWhatsAppOpen(false);
+  const changeItem = useCallback(
+    (delta: number) => {
+      if (page === 4 && step === copy.steps.length - 1 && delta > 0) {
+        goPage(5);
+        return;
+      }
+      stageRef.current?.step(delta);
+    },
+    [page, step, copy.steps.length, goPage],
+  );
+
+  const selectItem = useCallback((index: number) => {
+    stageRef.current?.select(index);
   }, []);
+
+  const handleConsult = useCallback(
+    (serviceIndex: number) => {
+      setForm((f) => ({ ...f, need: String(serviceIndex) }));
+      goPage(5);
+    },
+    [goPage],
+  );
+
+  const handleFormChange = useCallback((field: 'name' | 'need' | 'message', value: string) => {
+    setForm((f) => ({ ...f, [field]: value }));
+  }, []);
+
+  const handleSubmit = useCallback(
+    (e: FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      const needLabel = form.need === 'x' ? ui.fieldNeedOther : copy.services[Number(form.need)].t;
+      const tail = form.message.trim();
+      const message = (
+        lang === 'id'
+          ? `Halo BREN Digital, saya ${form.name}.\nKebutuhan: ${needLabel}.\n${tail}`
+          : `Hello BREN Digital, I'm ${form.name}.\nNeed: ${needLabel}.\n${tail}`
+      ).trim();
+
+      if (WA_NUMBER) {
+        window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+        showToast(ui.toastOpening);
+        return;
+      }
+      navigator.clipboard
+        ?.writeText(message)
+        .then(() => showToast(ui.toastCopied))
+        .catch(() => showToast(ui.toastCopied));
+    },
+    [form, lang, copy.services, ui.fieldNeedOther, ui.toastOpening, ui.toastCopied, showToast],
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName ?? '';
+      if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+      if (e.key === 'ArrowRight') {
+        if (page === 0) goPage(1);
+        else if (page > 0 && page < 5) changeItem(1);
+      } else if (e.key === 'ArrowLeft') {
+        if (page > 0 && page < 5) changeItem(-1);
+      } else if (/^[1-6]$/.test(e.key)) {
+        goPage(Number(e.key) - 1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [page, goPage, changeItem]);
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 font-['Manrope'] ${
-      darkMode ? 'bg-[#1a1d10] text-[#f9fbe5]' : 'bg-[#f9fbe5] text-[#1a1d10]'
-    }`}>
-      {/* Global sticky Navbar */}
-      <Navbar
-        language={language}
-        setLanguage={setLanguage}
-        darkMode={darkMode}
-        setDarkMode={setDarkMode}
-        onOpenWhatsApp={handleOpenWhatsApp}
-        onOpenEstimator={handleOpenEstimator}
-      />
-
-      {/* Main Single Column Scrollable Content */}
-      <main id="home">
-        {/* Top Hero Section - Full Image */}
-        <HeroSection
-          onOpenWhatsApp={handleOpenWhatsApp}
-          darkMode={darkMode}
-          language={language}
-        />
-
-        {/* Middle Section 1: Services & Capabilities */}
-        <ServicesSection
-          darkMode={darkMode}
-          onOpenWhatsApp={handleOpenWhatsApp}
-          language={language}
-        />
-
-        {/* Middle Section 2: 5 Steps & Portfolio Works */}
-        <ProcessAndWorksSection
-          darkMode={darkMode}
-          onSelectProject={handleSelectProject}
-          onOpenWhatsApp={handleOpenWhatsApp}
-          language={language}
-        />
-
-        {/* Pricing & Cost Estimator */}
-        <PricingSection
-          darkMode={darkMode}
-          onOpenWhatsApp={handleOpenWhatsApp}
-          language={language}
-        />
-      </main>
-
-      {/* Footer & Pre-Footer CTA */}
-      <FooterSection
-        onOpenWhatsApp={handleOpenWhatsApp}
-        darkMode={darkMode}
-        language={language}
-      />
-
-      {/* Modals & Drawers */}
-      {selectedProject && (
-        <PortfolioModal
-          project={selectedProject}
-          onClose={handleCloseProject}
-          onOpenWhatsApp={handleOpenWhatsApp}
-          darkMode={darkMode}
+    <div className={`app${fallback ? ' nogl' : ''}`}>
+      {!fallback && (
+        <StageCanvas
+          lang={lang}
+          label={ui.canvasLabel}
+          callbacks={stageCallbacks}
+          onStage={handleStage}
+          onFallback={handleFallback}
         />
       )}
 
-      {isWhatsAppOpen && (
-        <WhatsAppModal
-          isOpen={isWhatsAppOpen}
-          onClose={handleCloseWhatsApp}
-          defaultNote={whatsAppNote}
-          darkMode={darkMode}
-        />
-      )}
+      <StageChrome
+        lang={lang}
+        ui={ui}
+        pages={copy.pages}
+        page={page}
+        hint={copy.pages[page].hint}
+        hoverLabel={hoverLabel}
+        ready={ready}
+        toast={toast}
+        onGoPage={goPage}
+        onToggleLang={() => setLang((l) => (l === 'id' ? 'en' : 'id'))}
+      />
+
+      <StagePanels
+        lang={lang}
+        copy={copy}
+        ui={ui}
+        page={page}
+        service={service}
+        feature={feature}
+        product={product}
+        step={step}
+        onGoPage={goPage}
+        onSelect={selectItem}
+        onStepDelta={changeItem}
+        onConsult={handleConsult}
+        form={form}
+        onFormChange={handleFormChange}
+        onSubmit={handleSubmit}
+      />
     </div>
   );
 }
