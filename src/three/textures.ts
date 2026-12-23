@@ -310,6 +310,10 @@ interface MockupLabels {
   mobTotal: string;
   mobActivity: string;
   mobRows: string[];
+  storeList: string;
+  storeKpi: string[];
+  storeRows: string[];
+  appBrand: string;
   santriBrand: string;
   santriSubtitle: string;
   santriStats: string[];
@@ -339,6 +343,10 @@ export const MOCKUP_LABELS: Record<Lang, MockupLabels> = {
     mobTotal: 'Total pesanan bulan ini',
     mobActivity: 'Aktivitas',
     mobRows: ['Pesanan #1042', 'Pembayaran masuk', 'Stok hampir habis', 'Pelanggan baru'],
+    storeList: 'Pesanan terbaru',
+    storeKpi: ['Penjualan hari ini', 'Pesanan', 'Produk terjual'],
+    storeRows: ['Pesanan #1042', 'Pesanan #1041', 'Pesanan #1040'],
+    appBrand: 'BREN APP',
     santriBrand: 'SANTRIQ',
     santriSubtitle: 'Progres hafalan',
     santriStats: ['Total santri', 'Setoran hari ini', 'Tagihan jatuh tempo'],
@@ -365,6 +373,10 @@ export const MOCKUP_LABELS: Record<Lang, MockupLabels> = {
     mobTotal: 'Orders this month',
     mobActivity: 'Activity',
     mobRows: ['Order #1042', 'Payment received', 'Stock almost out', 'New customer'],
+    storeList: 'Recent orders',
+    storeKpi: ['Today’s sales', 'Orders', 'Products sold'],
+    storeRows: ['Order #1042', 'Order #1041', 'Order #1040'],
+    appBrand: 'BREN APP',
     santriBrand: 'SANTRIQ',
     santriSubtitle: 'Memorization progress',
     santriStats: ['Total students', 'Today’s memorization', 'Overdue bills'],
@@ -593,128 +605,264 @@ export const mobileTexture = (lang: Lang) =>
     });
   });
 
-/** Layar dashboard SantriQ pada perangkat tablet. */
-export const santriTexture = (lang: Lang) =>
-  tex(640, 830, (x, w, h) => {
+/** Layar toko online bergaya dashboard pada perangkat ponsel. */
+export const storeTexture = (lang: Lang) =>
+  tex(390, 800, (x, w, h) => {
     const L = MOCKUP_LABELS[lang];
-    x.fillStyle = '#eef6f2';
+    x.fillStyle = '#0f1117';
     x.fillRect(0, 0, w, h);
-    const hg = x.createLinearGradient(0, 0, w, 0);
-    hg.addColorStop(0, '#0e7c61');
-    hg.addColorStop(1, '#19c79a');
-    x.fillStyle = hg;
-    x.fillRect(0, 0, w, 156);
+    x.fillStyle = '#161923';
+    x.fillRect(0, 0, w, 92);
+    x.fillStyle = '#ff7a3d';
+    rrect(x, 20, 26, 40, 40, 12);
+    x.fill();
     x.textAlign = 'left';
-    x.fillStyle = '#ffffff';
-    x.font = '800 42px Sora,system-ui,sans-serif';
-    x.fillText(L.santriBrand, 34, 70);
-    x.fillStyle = 'rgba(255,255,255,.82)';
-    x.font = '500 23px Inter,system-ui,sans-serif';
-    x.fillText(L.santriSubtitle, 34, 116);
-    const stats: [string, string][] = [
-      ['1.248', '#0e7c61'],
-      ['86', '#19c79a'],
-      ['12', '#ff7a3d'],
-    ];
-    stats.forEach(([v, c], i) => {
-      const X = 34 + i * 196;
-      x.fillStyle = '#ffffff';
-      rrect(x, X, 190, 176, 122, 18);
-      x.fill();
-      x.fillStyle = c;
-      x.font = '800 40px Sora,system-ui,sans-serif';
-      x.fillText(v, X + 20, 262);
-      x.fillStyle = '#6b7a73';
-      x.font = '500 19px Inter,system-ui,sans-serif';
-      wrapText(x, L.santriStats[i], X + 20, 296, 140, 24, 2);
-    });
-    x.fillStyle = '#123c30';
+    x.fillStyle = '#e9e4dc';
     x.font = '700 26px Sora,system-ui,sans-serif';
-    x.fillText(L.santriSubtitle, 34, 388);
-    L.santriRows.forEach((row, i) => {
-      const Y = 420 + i * 96;
-      x.fillStyle = '#ffffff';
-      rrect(x, 34, Y, w - 68, 80, 16);
+    x.fillText(L.shopBrand, 74, 54);
+    (
+      [
+        [L.storeKpi[0], 'Rp 8,4 jt', '#3fe0d0'],
+        [L.storeKpi[1], '132', '#ffc15e'],
+        [L.storeKpi[2], '87', '#ff5d8f'],
+      ] as [string, string, string][]
+    ).forEach(([a, b, c], i) => {
+      const X = 20 + i * 120;
+      x.fillStyle = '#181b26';
+      rrect(x, X, 116, 110, 96, 16);
       x.fill();
-      x.fillStyle = '#19c79a';
+      x.fillStyle = '#8b8494';
+      x.font = '500 14px Inter,system-ui,sans-serif';
+      wrapText(x, a, X + 14, 146, 84, 18, 2);
+      x.fillStyle = c;
+      x.font = '700 26px Sora,system-ui,sans-serif';
+      x.fillText(b, X + 14, 194);
+    });
+    x.fillStyle = '#181b26';
+    rrect(x, 20, 236, w - 40, 220, 16);
+    x.fill();
+    x.fillStyle = '#8b8494';
+    x.font = '500 16px Inter,system-ui,sans-serif';
+    x.fillText(L.erpChart, 36, 270);
+    const pts = [0.72, 0.5, 0.62, 0.36, 0.5, 0.26, 0.4];
+    x.beginPath();
+    pts.forEach((p, i) => {
+      const X = 40 + i * ((w - 80) / 6);
+      const Y = 300 + p * 120;
+      i ? x.lineTo(X, Y) : x.moveTo(X, Y);
+    });
+    x.strokeStyle = '#ff7a3d';
+    x.lineWidth = 5;
+    x.lineJoin = 'round';
+    x.stroke();
+    x.fillStyle = '#8b8494';
+    x.font = '500 16px Inter,system-ui,sans-serif';
+    x.fillText(L.storeList, 36, 500);
+    L.storeRows.forEach((row, i) => {
+      const Y = 520 + i * 74;
+      x.fillStyle = '#181b26';
+      rrect(x, 20, Y, w - 40, 62, 14);
+      x.fill();
+      x.fillStyle = '#ffc15e';
       x.beginPath();
-      x.arc(74, Y + 40, 22, 0, TAU);
+      x.arc(48, Y + 31, 14, 0, TAU);
       x.fill();
-      x.fillStyle = '#123c30';
-      x.font = '600 24px Inter,system-ui,sans-serif';
-      x.fillText(row, 116, Y + 34);
-      const p = 0.9 - i * 0.18;
-      x.fillStyle = '#d7e8e0';
-      rrect(x, 116, Y + 48, 320, 14, 7);
-      x.fill();
-      x.fillStyle = '#0e7c61';
-      rrect(x, 116, Y + 48, 320 * p, 14, 7);
-      x.fill();
-      x.fillStyle = '#6b7a73';
+      x.fillStyle = '#e9e4dc';
       x.font = '600 18px Inter,system-ui,sans-serif';
-      x.textAlign = 'right';
-      x.fillText(Math.round(p * 100) + '%', w - 52, Y + 42);
-      x.textAlign = 'left';
+      x.fillText(row, 74, Y + 37);
     });
   });
 
-/** Layar aplikasi sekolah pada perangkat ponsel. */
-export const schoolTexture = (lang: Lang) =>
-  tex(390, 800, (x, w, h) => {
+/** Layar aplikasi (versi desktop) untuk perangkat laptop. */
+export const appWebTexture = (lang: Lang) =>
+  tex(1024, 640, (x, w, h) => {
     const L = MOCKUP_LABELS[lang];
-    x.fillStyle = '#141726';
+    x.fillStyle = '#0f1117';
     x.fillRect(0, 0, w, h);
+    x.fillStyle = '#161923';
+    x.fillRect(0, 0, 170, h);
+    x.fillStyle = '#8b7cff';
+    rrect(x, 24, 22, 34, 34, 10);
+    x.fill();
     x.textAlign = 'left';
+    x.fillStyle = '#e9e4dc';
+    x.font = '700 22px Sora,system-ui,sans-serif';
+    x.fillText(L.appBrand, 68, 48);
+    L.erpMenu.forEach((t, i) => {
+      if (i === 0) {
+        x.fillStyle = 'rgba(139,124,255,.22)';
+        rrect(x, 12, 92, 146, 40, 10);
+        x.fill();
+      }
+      x.fillStyle = i === 0 ? '#c3b9ff' : '#8b8494';
+      x.font = '500 20px Inter,system-ui,sans-serif';
+      x.fillText(t, 30, 119 + i * 52);
+    });
+    (
+      [
+        [L.erpStats[0], 'Rp 96 jt', '#8b7cff'],
+        [L.erpStats[1], '132', '#ffc15e'],
+        [L.erpStats[2], '2.480', '#3fe0d0'],
+      ] as [string, string, string][]
+    ).forEach(([a, b, c], i) => {
+      const X = 200 + i * 270;
+      x.fillStyle = '#181b26';
+      rrect(x, X, 24, 250, 110, 16);
+      x.fill();
+      x.fillStyle = '#8b8494';
+      x.font = '500 18px Inter,system-ui,sans-serif';
+      x.fillText(a, X + 20, 58);
+      x.fillStyle = c;
+      x.font = '700 34px Sora,system-ui,sans-serif';
+      x.fillText(b, X + 20, 108);
+    });
+    x.fillStyle = '#181b26';
+    rrect(x, 200, 154, 800, 460, 16);
+    x.fill();
     x.fillStyle = '#8b8494';
     x.font = '500 18px Inter,system-ui,sans-serif';
-    x.fillText(L.schoolGreeting, 28, 92);
-    x.fillStyle = '#f3ece4';
-    x.font = '700 30px Sora,system-ui,sans-serif';
-    x.fillText(L.schoolHello, 28, 130);
-    const stats: [string, string][] = [
-      ['98%', '#b6f061'],
-      ['12', '#ffc15e'],
-      ['A', '#8b7cff'],
-    ];
-    stats.forEach(([v, c], i) => {
-      const X = 24 + i * 116;
+    x.fillText(L.mobActivity, 224, 196);
+    L.mobRows.forEach((row, i) => {
+      const Y = 250 + i * 94;
       x.fillStyle = '#1c1e29';
-      rrect(x, X, 164, 104, 106, 20);
-      x.fill();
-      x.fillStyle = c;
-      x.font = '800 34px Sora,system-ui,sans-serif';
-      x.fillText(v, X + 20, 224);
-      x.fillStyle = '#8b8494';
-      x.font = '500 16px Inter,system-ui,sans-serif';
-      x.fillText(L.schoolStats[i], X + 20, 252);
-    });
-    x.fillStyle = '#f3ece4';
-    x.font = '700 22px Sora,system-ui,sans-serif';
-    x.fillText(L.schoolMenu[1], 28, 322);
-    L.schoolSchedule.forEach((row, i) => {
-      const Y = 344 + i * 62;
-      x.fillStyle = '#1c1e29';
-      rrect(x, 24, Y, w - 48, 52, 16);
+      rrect(x, 222, Y, 756, 76, 14);
       x.fill();
       x.fillStyle = hex(ACCENTS[(i + 1) % ACCENTS.length]);
       x.beginPath();
-      x.arc(52, Y + 26, 9, 0, TAU);
+      x.arc(262, Y + 38, 18, 0, TAU);
       x.fill();
       x.fillStyle = '#e9e4dc';
-      x.font = '500 18px Inter,system-ui,sans-serif';
-      x.fillText(row, 76, Y + 32);
+      x.font = '600 24px Inter,system-ui,sans-serif';
+      x.fillText(row, 300, Y + 46);
     });
-    const cols = ['#3fe0d0', '#ffc15e', '#8b7cff', '#ff5d8f'];
-    L.schoolMenu.forEach((m, i) => {
-      const X = 24 + i * 88;
-      x.fillStyle = '#1c1e29';
-      rrect(x, X, 604, 74, 74, 20);
-      x.fill();
-      x.fillStyle = cols[i];
-      rrect(x, X + 22, 626, 30, 30, 8);
+  });
+
+/** Layar dashboard SantriQ bergaya ERP pada perangkat ponsel. */
+export const santriTexture = (lang: Lang) =>
+  tex(390, 800, (x, w, h) => {
+    const L = MOCKUP_LABELS[lang];
+    x.fillStyle = '#0f1117';
+    x.fillRect(0, 0, w, h);
+    x.fillStyle = '#161923';
+    x.fillRect(0, 0, w, 92);
+    x.fillStyle = '#19c79a';
+    rrect(x, 20, 26, 40, 40, 12);
+    x.fill();
+    x.textAlign = 'left';
+    x.fillStyle = '#e9e4dc';
+    x.font = '700 26px Sora,system-ui,sans-serif';
+    x.fillText(L.santriBrand, 74, 54);
+    (
+      [
+        [L.santriStats[0], '1.248', '#3fe0d0'],
+        [L.santriStats[1], '86', '#19c79a'],
+        [L.santriStats[2], '12', '#ff7a3d'],
+      ] as [string, string, string][]
+    ).forEach(([a, b, c], i) => {
+      const X = 20 + i * 120;
+      x.fillStyle = '#181b26';
+      rrect(x, X, 116, 110, 96, 16);
       x.fill();
       x.fillStyle = '#8b8494';
-      x.font = '500 15px Inter,system-ui,sans-serif';
-      x.fillText(m, X, 706);
+      x.font = '500 14px Inter,system-ui,sans-serif';
+      wrapText(x, a, X + 14, 146, 84, 18, 2);
+      x.fillStyle = c;
+      x.font = '700 26px Sora,system-ui,sans-serif';
+      x.fillText(b, X + 14, 194);
+    });
+    x.fillStyle = '#181b26';
+    rrect(x, 20, 236, w - 40, 220, 16);
+    x.fill();
+    x.fillStyle = '#8b8494';
+    x.font = '500 16px Inter,system-ui,sans-serif';
+    x.fillText(L.santriSubtitle, 36, 270);
+    [0.75, 0.5, 0.9, 0.42, 0.66, 0.55].forEach((p, i) => {
+      x.fillStyle = hex(ACCENTS[(i + 2) % ACCENTS.length]);
+      rrect(x, 40 + i * 54, 424 - p * 130, 30, p * 130, 6);
+      x.fill();
+    });
+    L.santriRows.forEach((row, i) => {
+      const Y = 486 + i * 74;
+      x.fillStyle = '#181b26';
+      rrect(x, 20, Y, w - 40, 62, 14);
+      x.fill();
+      x.fillStyle = '#19c79a';
+      x.beginPath();
+      x.arc(48, Y + 31, 14, 0, TAU);
+      x.fill();
+      x.fillStyle = '#e9e4dc';
+      x.font = '600 18px Inter,system-ui,sans-serif';
+      x.fillText(row, 74, Y + 37);
+      const p = 0.9 - i * 0.18;
+      x.fillStyle = '#2a2e3d';
+      rrect(x, 200, Y + 24, 156, 12, 6);
+      x.fill();
+      x.fillStyle = '#19c79a';
+      rrect(x, 200, Y + 24, 156 * p, 12, 6);
+      x.fill();
+    });
+  });
+
+/** Layar dashboard sekolah pada perangkat laptop. */
+export const schoolTexture = (lang: Lang) =>
+  tex(1024, 640, (x, w, h) => {
+    const L = MOCKUP_LABELS[lang];
+    x.fillStyle = '#0f1117';
+    x.fillRect(0, 0, w, h);
+    x.fillStyle = '#161923';
+    x.fillRect(0, 0, 170, h);
+    x.fillStyle = '#b6f061';
+    rrect(x, 24, 22, 34, 34, 10);
+    x.fill();
+    x.textAlign = 'left';
+    x.fillStyle = '#e9e4dc';
+    x.font = '700 22px Sora,system-ui,sans-serif';
+    x.fillText(L.schoolBrand, 68, 48);
+    L.erpMenu.forEach((t, i) => {
+      if (i === 0) {
+        x.fillStyle = 'rgba(182,240,97,.2)';
+        rrect(x, 12, 92, 146, 40, 10);
+        x.fill();
+      }
+      x.fillStyle = i === 0 ? '#d3f79a' : '#8b8494';
+      x.font = '500 20px Inter,system-ui,sans-serif';
+      x.fillText(t, 30, 119 + i * 52);
+    });
+    (
+      [
+        [L.schoolStats[0], '98%', '#b6f061'],
+        [L.schoolStats[1], '12', '#ffc15e'],
+        [L.schoolStats[2], 'A', '#8b7cff'],
+      ] as [string, string, string][]
+    ).forEach(([a, b, c], i) => {
+      const X = 200 + i * 270;
+      x.fillStyle = '#181b26';
+      rrect(x, X, 24, 250, 110, 16);
+      x.fill();
+      x.fillStyle = '#8b8494';
+      x.font = '500 18px Inter,system-ui,sans-serif';
+      x.fillText(a, X + 20, 58);
+      x.fillStyle = c;
+      x.font = '700 34px Sora,system-ui,sans-serif';
+      x.fillText(b, X + 20, 108);
+    });
+    x.fillStyle = '#181b26';
+    rrect(x, 200, 154, 800, 460, 16);
+    x.fill();
+    x.fillStyle = '#8b8494';
+    x.font = '500 18px Inter,system-ui,sans-serif';
+    x.fillText(L.schoolMenu[1], 224, 196);
+    L.schoolSchedule.forEach((row, i) => {
+      const Y = 250 + i * 94;
+      x.fillStyle = '#1c1e29';
+      rrect(x, 222, Y, 756, 76, 14);
+      x.fill();
+      x.fillStyle = hex(ACCENTS[(i + 1) % ACCENTS.length]);
+      x.beginPath();
+      x.arc(262, Y + 38, 18, 0, TAU);
+      x.fill();
+      x.fillStyle = '#e9e4dc';
+      x.font = '600 24px Inter,system-ui,sans-serif';
+      x.fillText(row, 300, Y + 46);
     });
   });

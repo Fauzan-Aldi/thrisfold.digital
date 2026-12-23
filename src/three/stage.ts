@@ -10,17 +10,17 @@ import {
   stageContent,
 } from '../data/stageContent';
 import {
+  appWebTexture,
   cardTexture,
   chipTexture,
   erpTexture,
   featureTexture,
   locationLabelTexture,
-  mobileTexture,
   planetTexture,
   santriTexture,
   schoolTexture,
-  shopTexture,
   stepTexture,
+  storeTexture,
 } from './textures';
 
 export interface StageCallbacks {
@@ -529,13 +529,13 @@ export function createStage(
     const body = mat(0x2c2935, { metalness: 0.7, roughness: 0.35 });
     const dark = mat(0x1a1822);
     const N = copy.products.length;
-    // Jenis perangkat & layar untuk tiap produk, diulang bila produk lebih banyak.
+    // Laptop–HP bergantian; layar ERP untuk Dashboard ERP, Toko Online & SantriQ.
     const specs: { kind: 'desktop' | 'tablet' | 'phone'; tex: THREE.Texture }[] = [
       { kind: 'desktop', tex: erpTexture(lang) },
-      { kind: 'tablet', tex: shopTexture(lang) },
-      { kind: 'phone', tex: mobileTexture(lang) },
-      { kind: 'tablet', tex: santriTexture(lang) },
-      { kind: 'phone', tex: schoolTexture(lang) },
+      { kind: 'phone', tex: storeTexture(lang) },
+      { kind: 'desktop', tex: appWebTexture(lang) },
+      { kind: 'phone', tex: santriTexture(lang) },
+      { kind: 'desktop', tex: schoolTexture(lang) },
     ];
     const buildDevice = (D: THREE.Group, spec: { kind: 'desktop' | 'tablet' | 'phone'; tex: THREE.Texture }) => {
       if (spec.kind === 'desktop') {
