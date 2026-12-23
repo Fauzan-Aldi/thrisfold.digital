@@ -699,6 +699,54 @@ form textarea {
   translate: -50% 0;
 }
 
+/* tombol WhatsApp melayang */
+.wa {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 55;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  box-shadow: 0 14px 30px -8px rgba(37, 211, 102, 0.65), 0 6px 16px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.wa::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(37, 211, 102, 0.7);
+  animation: wa-pulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+.wa:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 20px 40px -8px rgba(37, 211, 102, 0.75), 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.wa svg {
+  width: 30px;
+  height: 30px;
+}
+
+@keyframes wa-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
 /* fallback tanpa WebGL */
 .app.nogl {
   background: radial-gradient(900px 600px at 70% 20%, #2a1a14, var(--bg));
@@ -721,6 +769,18 @@ form textarea {
 
   .cta.dtop {
     display: none;
+  }
+
+  .wa {
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: 50px;
+    height: 50px;
+  }
+
+  .wa svg {
+    width: 26px;
+    height: 26px;
   }
 
   .burger {

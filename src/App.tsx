@@ -90,6 +90,15 @@ export default function App() {
     setForm((f) => ({ ...f, [field]: value }));
   }, []);
 
+  const openWhatsApp = useCallback(() => {
+    const message =
+      lang === 'id'
+        ? 'Halo BREN Digital, saya ingin konsultasi gratis.'
+        : 'Hello BREN Digital, I would like a free consultation.';
+    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+    showToast(ui.toastOpening);
+  }, [lang, ui.toastOpening, showToast]);
+
   const handleSubmit = useCallback(
     (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
@@ -154,6 +163,7 @@ export default function App() {
         toast={toast}
         onGoPage={goPage}
         onToggleLang={() => setLang((l) => (l === 'id' ? 'en' : 'id'))}
+        onWhatsApp={openWhatsApp}
       />
 
       <StagePanels
