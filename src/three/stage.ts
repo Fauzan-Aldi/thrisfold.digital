@@ -563,20 +563,31 @@ export function createStage(
     devs.forEach((D, i) =>
       inter(P, D, { dir: new THREE.Vector3(0, 1, 0), amt: 0.45, label: copy.products[i].t, id: i, sc: 0.04 }),
     );
-    const chipDefs: [string, number, number, number, number][] = [
-      ['Laporan real-time', 0x3fe0d0, -1.6, 4.1, 1],
-      ['Pembayaran online', 0xffc15e, 4.2, 3.0, 2],
-      ['Notifikasi otomatis', 0xff5d8f, 5.2, 0.2, 3],
-    ];
-    const chipLabels: [string, number, number, number, number][] =
+    const chipPos: [number, number, number][] = isMob()
+      ? [
+          [-0.9, 3.6, 1],
+          [1.0, 2.4, 2],
+          [-0.2, 1.35, 3],
+        ]
+      : [
+          [-1.5, 3.4, 1],
+          [1.5, 1.9, 2],
+          [0.0, 0.4, 3],
+        ];
+    const chipLabels: [string, number][] =
       lang === 'id'
-        ? chipDefs
+        ? [
+            ['Laporan real-time', 0x3fe0d0],
+            ['Pembayaran online', 0xffc15e],
+            ['Notifikasi otomatis', 0xff5d8f],
+          ]
         : [
-            ['Real-time reports', 0x3fe0d0, -1.6, 4.1, 1],
-            ['Online payments', 0xffc15e, 4.2, 3.0, 2],
-            ['Auto notifications', 0xff5d8f, 5.2, 0.2, 3],
+            ['Real-time reports', 0x3fe0d0],
+            ['Online payments', 0xffc15e],
+            ['Auto notifications', 0xff5d8f],
           ];
-    const chips = chipLabels.map(([t, c, x, y, z], i) => {
+    const chips = chipLabels.map(([t, c], i) => {
+      const [x, y, z] = chipPos[i];
       const m = M(
         new THREE.PlaneGeometry(2.7, 0.59),
         new THREE.MeshBasicMaterial({ map: chipTexture(t, c), transparent: true, toneMapped: false }),

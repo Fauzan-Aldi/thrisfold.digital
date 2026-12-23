@@ -91,6 +91,7 @@ export interface UiCopy {
   globeSub: string;
   globePin: string;
   langSwitch: string;
+  menuLabel: string;
 }
 
 export interface StageCopy {
@@ -200,6 +201,7 @@ export const stageContent: Record<Lang, StageCopy> = {
       globeSub: 'Tanjungpinang · Batam · Kepri',
       globePin: 'Kepulauan Riau',
       langSwitch: 'Ganti bahasa',
+      menuLabel: 'Buka menu',
     },
     services: [
       {
@@ -472,6 +474,7 @@ export const stageContent: Record<Lang, StageCopy> = {
       globeSub: 'Tanjungpinang · Batam · Kepri',
       globePin: 'Riau Islands',
       langSwitch: 'Switch language',
+      menuLabel: 'Open menu',
     },
     services: [
       {

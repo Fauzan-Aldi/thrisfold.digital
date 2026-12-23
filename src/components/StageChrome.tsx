@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Lang, PageCopy, UiCopy } from '../data/stageContent';
 
 interface StageChromeProps {
@@ -29,6 +29,32 @@ export function StageChrome({
 }: StageChromeProps) {
   const cursorRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const handleNav = (index: number) => {
+    onGoPage(index);
+    setMenuOpen(false);
+  };
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [page]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target as HTMLElement).closest('header')) setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onDown);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     const move = (e: PointerEvent) => {
@@ -57,36 +83,47 @@ export function StageChrome({
       </div>
 
       <header>
-        <a className="logo" href="#beranda" onClick={(e) => { e.preventDefault(); onGoPage(0); }} aria-label={ui.preloader}>
-          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-            <circle cx="16" cy="16" r="14" fill="none" stroke="#ff7a3d" strokeWidth="2" />
-            <path d="M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#ffc15e" />
-          </svg>
+        <a className="logo" href="#beranda" onClick={(e) => { e.preventDefault(); handleNav(0); }} aria-label={ui.preloader}>
+          <img className="logo-mark" src="/logobren.png" alt="" width={30} height={30} />
           <span>
             {ui.brand}
             <b>{ui.brandSuffix}</b>
           </span>
         </a>
 
-        <nav className="nav" aria-label="Menu utama">
+        <nav id="primary-nav" className={menuOpen ? 'nav open' : 'nav'} aria-label="Menu utama">
           {pages.map((p, i) => (
             <button
               key={p.nav}
               className={page === i ? 'on' : ''}
               aria-current={page === i ? 'page' : undefined}
-              onClick={() => onGoPage(i)}
+              onClick={() => handleNav(i)}
             >
               {p.nav}
             </button>
           ))}
+          <button className="nav-cta" onClick={() => handleNav(5)}>
+            {ui.cta}
+          </button>
         </nav>
 
         <div className="tools">
           <button className="lang" onClick={onToggleLang} aria-label={ui.langSwitch} title={ui.langSwitch}>
             {lang === 'id' ? 'ID' : 'EN'}
           </button>
-          <button className="cta" onClick={() => onGoPage(5)}>
+          <button className="cta dtop" onClick={() => onGoPage(5)}>
             {ui.cta}
+          </button>
+          <button
+            className={menuOpen ? 'burger open' : 'burger'}
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label={ui.menuLabel}
+            aria-expanded={menuOpen}
+            aria-controls="primary-nav"
+          >
+            <i />
+            <i />
+            <i />
           </button>
         </div>
       </header>

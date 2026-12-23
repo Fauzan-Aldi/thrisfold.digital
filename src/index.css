@@ -98,6 +98,13 @@ header > * {
   font-weight: 700;
 }
 
+.logo-mark {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
 .nav {
   display: flex;
   gap: 2px;
@@ -166,6 +173,12 @@ header > * {
 
 .cta:hover {
   background: var(--amb);
+}
+
+/* tombol hamburger & CTA dalam menu — hanya tampil di mobile */
+.burger,
+.nav-cta {
+  display: none;
 }
 
 /* ---------- panggung & panel ---------- */
@@ -699,33 +712,97 @@ form textarea {
 /* ---------- responsif ---------- */
 @media (max-width: 819px) {
   header {
-    padding: 12px 16px;
+    padding: 10px 14px;
   }
 
-  .cta {
+  .logo {
+    font-size: 18px;
+  }
+
+  .cta.dtop {
     display: none;
+  }
+
+  .burger {
+    display: grid;
+    place-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 42px;
+    border-radius: 14px;
+    background: rgba(20, 18, 26, 0.62);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .burger i {
+    display: block;
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ink);
+    transition: transform 0.28s, opacity 0.28s;
+  }
+
+  .burger.open i:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .burger.open i:nth-child(2) {
+    opacity: 0;
+  }
+
+  .burger.open i:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
   }
 
   .nav {
     position: fixed;
+    top: 62px;
     left: 10px;
     right: 10px;
-    bottom: max(10px, env(safe-area-inset-bottom));
-    justify-content: space-between;
-    overflow-x: auto;
-    scrollbar-width: none;
-    z-index: 30;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px;
+    border-radius: 20px;
+    background: rgba(16, 14, 22, 0.94);
+    box-shadow: 0 26px 60px -20px rgba(0, 0, 0, 0.72);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.25s, transform 0.25s, visibility 0s 0.25s;
+    z-index: 40;
+  }
+
+  .nav.open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
   }
 
   .nav button {
-    padding: 10px 4px;
-    font-size: 12.5px;
-    flex: 1;
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 14px;
+    font-size: 15px;
+    text-align: left;
+    flex: none;
+  }
+
+  .nav .nav-cta {
+    display: block;
+    margin-top: 4px;
+    text-align: center;
+    background: var(--cop);
+    color: #1a0d05;
+    font-weight: 600;
   }
 
   .pg {
     align-items: flex-end;
-    padding: 70px 12px 78px;
+    padding: 64px 12px max(18px, env(safe-area-inset-bottom));
   }
 
   .pg[data-side='R'] {
@@ -734,7 +811,7 @@ form textarea {
 
   .pnl {
     width: 100%;
-    max-height: 45vh;
+    max-height: 60vh;
     overflow: auto;
     padding: 20px 20px 18px;
     border-radius: 22px;
@@ -753,17 +830,17 @@ form textarea {
   }
 
   .pnl.plain {
-    padding: 18px 8px 6px;
+    padding: 16px 6px 4px;
     max-height: none;
   }
 
   h1 {
-    font-size: 32px;
+    font-size: 30px;
     margin: 10px 0;
   }
 
   h2 {
-    font-size: 24px;
+    font-size: 23px;
     margin: 10px 0;
   }
 
@@ -782,11 +859,30 @@ form textarea {
 
   .row {
     margin-top: 14px;
+    gap: 8px;
   }
 
   .btn {
     padding: 11px 18px;
     font-size: 13.5px;
+  }
+
+  .tags {
+    margin-top: 14px;
+    gap: 6px;
+  }
+
+  .tags span {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+
+  form textarea {
+    height: 76px;
+  }
+
+  .loc span {
+    font-size: 12px;
   }
 
   .hint {
