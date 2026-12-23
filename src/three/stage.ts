@@ -87,6 +87,16 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
+/** URL path untuk sebuah halaman (tanpa tanda #). */
+export const pathFor = (i: number) => (i <= 0 ? '/' : '/' + PAGE_SLUGS[i]);
+
+/** Indeks halaman dari pathname saat ini. */
+export const pageFromPath = () => {
+  const seg = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0];
+  const k = PAGE_SLUGS.indexOf(seg as (typeof PAGE_SLUGS)[number]);
+  return k >= 0 ? k : 0;
+};
+
 const hit = (o: THREE.Object3D) => o.userData as unknown as HitData;
 
 /**
@@ -861,7 +871,8 @@ export function createStage(
     clearHover();
     cb.onPage?.(target);
     try {
-      window.history.replaceState(null, '', '#' + PAGE_SLUGS[target]);
+      const path = pathFor(target);
+      if (window.location.pathname !== path) window.history.replaceState(null, '', path);
     } catch {
       /* abaikan bila history diblokir */
     }
@@ -950,9 +961,9 @@ export function createStage(
     pages[cur]?.wheel?.(e.deltaY);
   };
 
-  const onHashChange = () => {
-    const k = PAGE_SLUGS.indexOf(window.location.hash.slice(1) as (typeof PAGE_SLUGS)[number]);
-    if (k >= 0 && k !== cur) go(k);
+  const onPopState = () => {
+    const k = pageFromPath();
+    if (k !== cur) go(k);
   };
 
   window.addEventListener('resize', resize);
@@ -961,7 +972,7 @@ export function createStage(
   window.addEventListener('pointerup', onPointerUp);
   canvas.addEventListener('pointerleave', onPointerLeave);
   window.addEventListener('wheel', onWheel, { passive: true });
-  window.addEventListener('hashchange', onHashChange);
+  window.addEventListener('popstate', onPopState);
 
   let last = performance.now();
   let t = 0;
@@ -1049,7 +1060,7 @@ export function createStage(
     window.removeEventListener('pointerup', onPointerUp);
     canvas.removeEventListener('pointerleave', onPointerLeave);
     window.removeEventListener('wheel', onWheel);
-    window.removeEventListener('hashchange', onHashChange);
+    window.removeEventListener('popstate', onPopState);
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (mesh.geometry) mesh.geometry.dispose();
@@ -1065,7 +1076,7 @@ export function createStage(
     renderer.dispose();
   };
 
-  const initial = PAGE_SLUGS.indexOf(window.location.hash.slice(1) as (typeof PAGE_SLUGS)[number]);
+  const initial = pageFromPath();
   if (initial > 0) {
     cur = initial;
     tr.from = initial;

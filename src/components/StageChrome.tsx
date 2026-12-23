@@ -83,7 +83,7 @@ export function StageChrome({
       </div>
 
       <header>
-        <a className="logo" href="#beranda" onClick={(e) => { e.preventDefault(); handleNav(0); }} aria-label={ui.preloader}>
+        <a className="logo" href="/" onClick={(e) => { e.preventDefault(); handleNav(0); }} aria-label={ui.preloader}>
           <img className="logo-mark" src="/logobren.png" alt="" width={30} height={30} />
           <span>
             {ui.brand}
