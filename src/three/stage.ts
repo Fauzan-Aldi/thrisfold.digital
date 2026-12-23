@@ -565,14 +565,14 @@ export function createStage(
     );
     const chipPos: [number, number, number][] = isMob()
       ? [
-          [-0.9, 3.6, 1],
-          [1.0, 2.4, 2],
-          [-0.2, 1.35, 3],
+          [-1.5, 2.4, 2],
+          [0.0, 2.4, 2],
+          [1.5, 2.4, 2],
         ]
       : [
-          [-1.5, 3.4, 1],
-          [1.5, 1.9, 2],
-          [0.0, 0.4, 3],
+          [-3.9, 3.0, 1],
+          [-0.9, 3.0, 2],
+          [2.1, 3.0, 3],
         ];
     const chipLabels: [string, number][] =
       lang === 'id'
@@ -596,6 +596,7 @@ export function createStage(
         z,
         g,
       );
+      if (isMob()) m.scale.setScalar(0.5);
       const u = m.userData as { y0: number; i: number };
       u.y0 = y;
       u.i = i;
